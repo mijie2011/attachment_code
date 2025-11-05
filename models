@@ -1,0 +1,26 @@
+import torch.nn as nn
+from torchvision.models import resnet50
+
+
+# The code for improving ResNet50
+class ImprovedResNet50(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.resnet = resnet50(pretrained=True)
+        self.switch = nn.Sequential(nn.Conv2d(2048, 512, 1), nn.ReLU())
+    def forward(self, x):
+        return self.switch(self.resnet(x))
+    
+    
+# The code of IGWO-Elman neural network
+class ElmanNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.elman = nn.RNN(614, 15, 1, batch_first=True)
+        self.fc = nn.Linear(15, 3)
+    def forward(self, x):
+        out, _ = self.elman(x)
+        return self.fc(out[:, -1, :])
+def igwo_optimize(net):
+    for param in net.parameters():
+        param.data += 0.01 * torch.randn_like(param.data)
